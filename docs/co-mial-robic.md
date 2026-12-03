@@ -32,3 +32,18 @@
 - Czy po zakończeniu przerwy kolejna faza pracy ma startować automatycznie, czy czekać na kliknięcie `Start`?
 - Co program powinien pokazać, gdy w pole długości wpiszę `0`, liczbę ujemną albo tekst niebędący liczbą?
 - Czy zmiana liczby w polu `Praca (min)` lub `Przerwa (min)` podczas trwającego odliczania powinna natychmiast zmienić bieżący zegar, czy zadziałać dopiero w kolejnej fazie?
+
+---
+
+## Porównanie z siedmioma zasadami z lekcji 3a
+
+- **Ile z siedmiu zasad udało się odtworzyć:** **5 z 7 zasad** (długości 25/5 min do zmiany w oknie, przyciski Start/Pauza oraz Reset, widoczny licznik cykli, automatyczny start przerwy po pracy, format czasu `mm:ss`).
+- **Których dwóch zasad nie dało się odtworzyć z uruchomionej aplikacji:**
+  1. „Interfejs po polsku, **nazwy w kodzie po angielsku**” — z samego okna widać tylko polski interfejs, natomiast język identyfikatorów w C# nie jest widoczny bez otwarcia kodu.
+  2. „**Żadnych dodatkowych bibliotek**” — z działającego okna nie da się stwierdzić, jakich pakietów używa projekt; trzeba zajrzeć do `minutnik.csproj`.
+- **Co program robi w sytuacjach, o których żadna z siedmiu zasad nie mówiła (sprawdzone w `minutnik/MainWindow.axaml.cs`):**
+  1. **Po zakończeniu przerwy** kolejna faza pracy startuje automatycznie (zegar `DispatcherTimer` działa w pętli bez zatrzymywania).
+  2. **Po kliknięciu `Reset` w środku przerwy** program zatrzymuje odliczanie i wraca do `Tryb: Praca` z pełnym czasem pracy, ale **nie zeruje licznika `_cycles` ani listy `_history`**.
+  3. **Przy błędnych danych wejściowych** (litery, `0`, liczby ujemne) `GetDurationSeconds` po cichu wraca do domyślnych `25` / `5` minut bez komunikatu błędu.
+  4. **Dla liczb ułamkowych** (`25,5` oraz `25.5`) oba separatory są akceptowane i przeliczane na sekundy (`25:30`, minimum `1` sekunda).
+  5. **Edycja pola długości w trakcie odliczania** (`_isRunning == true`) nie zmienia bieżącego zegara — nowa wartość zadziała dopiero po przejściu do kolejnej fazy lub po resecie.
